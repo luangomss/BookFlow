@@ -1,363 +1,323 @@
-# BOOKFLOW — Sistema de Gerenciamento de Biblioteca
+# BOOKFLOW
+### Sistema de organização e gerenciamento de biblioteca
 
-## Apresentação do Projeto
+O BookFlow é um projeto acadêmico de banco de dados desenvolvido para representar as principais atividades de uma biblioteca. Sua proposta é organizar informações sobre leitores, funcionários, livros, autores, editoras, exemplares e empréstimos, permitindo que esses dados sejam armazenados e consultados de maneira relacionada.
 
-O BookFlow é um projeto acadêmico desenvolvido na disciplina de Banco de Dados, com o objetivo de representar um sistema de gerenciamento de biblioteca por meio de um banco de dados relacional.
+O projeto foi desenvolvido utilizando PostgreSQL, por meio da plataforma Supabase. Seu desenvolvimento envolveu a identificação de uma necessidade, a elaboração dos modelos conceitual e lógico, a implementação das tabelas, a inclusão de dados e a realização de testes com comandos SQL.
 
-O sistema foi planejado para organizar informações de leitores, funcionários, livros, exemplares, autores, editoras, categorias, carteirinhas e empréstimos.
-
-A proposta é centralizar essas informações em um único banco de dados, permitindo cadastrar, consultar, atualizar e excluir registros, além de gerar relatórios para auxiliar na administração da biblioteca.
-
-**Tecnologias utilizadas:**
-- PostgreSQL.
-- Supabase.
-- SQL.
-- Visual Studio Code.
+**Tecnologias utilizadas:** PostgreSQL, Supabase, SQL e GitHub.
 
 ---
 
-# 1. Cenário
+## Cenário
 
-## 1.1 Descrição do cenário
+### Apresentação da situação
 
-O BookFlow representa uma biblioteca fictícia que necessita de um sistema informatizado para controlar suas atividades e organizar suas informações.
+O BookFlow representa uma biblioteca fictícia que precisa manter organizadas as informações de seus leitores, funcionários e acervo.
 
-A biblioteca precisa administrar os cadastros dos leitores, controlar os livros disponíveis, registrar os empréstimos e acompanhar as devoluções dos exemplares.
+Durante o funcionamento de uma biblioteca, diversas atividades precisam ser acompanhadas. É necessário cadastrar os leitores, identificar as obras disponíveis, registrar suas cópias físicas e acompanhar os empréstimos e as devoluções.
 
-Com o aumento da quantidade de leitores e livros, torna-se necessário utilizar um banco de dados que permita armazenar e relacionar todas essas informações de maneira organizada.
+Uma mesma obra pode possuir vários exemplares, assim como um livro pode ter mais de um autor. Os leitores também podem informar diferentes números de telefone e realizar vários empréstimos ao longo do tempo.
 
-## 1.2 Problema identificado
+Essas situações demonstram a importância de utilizar uma estrutura que permita relacionar as informações sem precisar repetir os mesmos dados em diferentes lugares.
 
-A biblioteca apresenta dificuldades relacionadas à organização e ao controle das informações, principalmente:
+### Necessidade identificada
 
-- Cadastro e identificação dos leitores.
-- Organização dos livros e exemplares físicos.
-- Controle dos autores e editoras.
-- Classificação dos livros por categorias.
-- Registro dos empréstimos realizados.
-- Acompanhamento das datas de devolução.
-- Identificação dos funcionários responsáveis pelos empréstimos.
-- Consulta ao histórico de movimentações.
+A necessidade principal é reunir os dados da biblioteca em um banco organizado, facilitando a localização e a consulta das informações.
 
-O controle manual dessas informações pode ocasionar registros duplicados, dificuldades de localização e falhas no acompanhamento dos empréstimos.
+Entre as dificuldades que o sistema pretende ajudar a evitar estão:
 
-## 1.3 Solução proposta
+- Dificuldade para localizar os dados dos leitores.
+- Repetição de informações sobre livros e editoras.
+- Falta de identificação individual dos exemplares.
+- Dificuldade para consultar o histórico de empréstimos.
+- Problemas para identificar o funcionário responsável por uma operação.
+- Falta de organização das datas de retirada e devolução.
 
-A solução consiste no desenvolvimento do BookFlow, um banco de dados relacional capaz de armazenar e relacionar as informações necessárias para o funcionamento da biblioteca.
+### Objetivo do BookFlow
 
-O sistema permite:
+O projeto tem como objetivo desenvolver uma estrutura relacional que represente as principais informações e movimentações de uma biblioteca.
 
-- Cadastrar leitores e seus dados pessoais.
-- Registrar telefones e carteirinhas.
-- Cadastrar funcionários.
-- Cadastrar livros, autores, editoras e categorias.
-- Controlar os exemplares físicos.
-- Registrar empréstimos e devoluções.
-- Consultar o histórico de empréstimos.
-- Gerar relatórios sobre as informações cadastradas.
+Entre as funcionalidades representadas estão o cadastro de leitores e funcionários, a organização do acervo, a associação entre livros e autores e o registro de empréstimos.
 
-## 1.4 Regras de negócio
+### Regras consideradas
 
-Foram estabelecidas as seguintes regras:
-
-1. Cada leitor possui um identificador único.
-2. Cada leitor pode possuir uma carteirinha.
-3. Um leitor pode possuir mais de um telefone.
-4. Cada livro está associado a uma editora e a uma categoria principal.
-5. Um livro pode possuir vários exemplares físicos.
-6. Um livro pode possuir vários autores.
-7. Um autor pode participar da publicação de vários livros.
-8. Um leitor pode realizar vários empréstimos.
-9. Cada empréstimo está relacionado a um leitor, um exemplar e um funcionário.
-10. Um exemplar pode possuir apenas um empréstimo ativo por vez.
-11. O período padrão de empréstimo é de 14 dias.
-12. O limite planejado é de cinco empréstimos simultâneos por leitor.
+- Cada leitor possui um identificador próprio.
+- O CPF do leitor não pode ser repetido.
+- Uma carteirinha está vinculada a um único leitor.
+- Um leitor pode possuir diferentes telefones.
+- Cada livro está associado a uma editora e a uma categoria principal.
+- Uma obra pode possuir vários exemplares.
+- Um livro pode ter vários autores.
+- Um empréstimo está associado a um leitor, um exemplar e um funcionário.
+- Um exemplar não pode possuir dois empréstimos ativos simultaneamente.
+- A data prevista de devolução não pode ser anterior à data do empréstimo.
+- O prazo de 14 dias foi utilizado como referência nos dados de teste.
+- O limite de cinco empréstimos simultâneos por leitor foi considerado uma regra planejada, mas não foi implementado como restrição automática no banco.
 
 ---
 
-# 2. Modelagem Conceitual
+## Modelagem Conceitual
 
-## 2.1 Objetivo
+### Identificação das entidades
 
-A modelagem conceitual representa a estrutura inicial do banco de dados, identificando as entidades, os atributos e os relacionamentos existentes.
+A modelagem conceitual foi utilizada para identificar os elementos que participam do funcionamento da biblioteca e as informações necessárias para representá-los.
 
-Nessa etapa, o objetivo é compreender quais informações precisam ser armazenadas e como elas se relacionam, sem considerar inicialmente os detalhes técnicos da implementação.
+Foram definidas nove entidades principais:
 
-Para representar essa estrutura, foi desenvolvido um Diagrama Entidade-Relacionamento (DER).
-
-## 2.2 Diagrama Entidade-Relacionamento
-
-O diagrama abaixo apresenta a estrutura conceitual do BookFlow.
-
-![Diagrama Entidade-Relacionamento do BookFlow](Sistema%20de%20biblioteca%20DER.png)
-
-## 2.3 Explicação das entidades
-
-| Entidade | Descrição |
+| Entidade | O que representa |
 |---|---|
-| LEITOR | Armazena os dados pessoais e de identificação dos usuários da biblioteca. |
-| CARTEIRINHA | Representa a identificação do leitor dentro da biblioteca. |
-| FUNCIONARIO | Armazena os dados dos funcionários responsáveis pelo atendimento e pelos empréstimos. |
-| LIVRO | Representa as obras cadastradas no sistema. |
-| EXEMPLAR | Representa cada cópia física de um livro. |
-| AUTOR | Armazena os dados dos autores das obras. |
-| EDITORA | Representa as empresas responsáveis pela publicação dos livros. |
-| CATEGORIA | Organiza os livros conforme sua classificação. |
-| EMPRESTIMO | Registra as operações de empréstimo e devolução. |
+| LEITOR | Pessoa cadastrada que utiliza os serviços da biblioteca. |
+| CARTEIRINHA | Identificação utilizada pelo leitor. |
+| FUNCIONARIO | Profissional responsável pelas atividades da biblioteca. |
+| LIVRO | Obra cadastrada no acervo. |
+| EXEMPLAR | Cópia física de uma obra. |
+| AUTOR | Pessoa responsável pela autoria de um livro. |
+| EDITORA | Empresa responsável pela publicação de uma obra. |
+| CATEGORIA | Classificação utilizada para organizar os livros. |
+| EMPRESTIMO | Registro da retirada e devolução de exemplares. |
 
-## 2.4 Explicação dos atributos
+### Diagrama Entidade-Relacionamento
 
-Os atributos representam as características armazenadas em cada entidade.
+O DER apresenta as entidades, seus atributos e os relacionamentos definidos para o BookFlow.
 
-| Tipo de atributo | Aplicação no BookFlow | Explicação |
+![Diagrama Entidade-Relacionamento do BookFlow](diagramas/Sistema%20de%20biblioteca%20DER.png)
+
+### Tipos de atributos utilizados
+
+| Tipo de atributo | Exemplo | Explicação |
 |---|---|---|
-| Simples | Nome, CPF e e-mail | Armazenam informações individuais. |
-| Composto | Endereço | É formado por rua, número, bairro, cidade, estado e CEP. |
-| Multivalorado | Telefone | Um leitor pode possuir mais de um número de contato. |
-| Derivado | Idade | Pode ser calculada utilizando a data de nascimento. |
-| Identificador | IDs das entidades | Identifica cada registro de maneira única. |
+| Simples | Nome, CPF e e-mail | Armazena uma informação que não precisa ser dividida em partes menores. |
+| Composto | Endereço | Pode ser separado em rua, número, bairro, cidade, estado e CEP. |
+| Multivalorado | Telefone | Permite que um leitor tenha mais de um número de contato. |
+| Derivado | Idade | Pode ser calculado a partir da data de nascimento. |
+| Identificador | id_leitor | Diferencia um registro dos demais. |
 
-## 2.5 Explicação dos relacionamentos e cardinalidades
+### Relacionamentos e cardinalidades
 
-Os relacionamentos demonstram como as entidades estão associadas.
-
-| Relacionamento | Cardinalidade | Explicação |
+| Entidades relacionadas | Cardinalidade | Explicação |
 |---|---|---|
-| LEITOR — CARTEIRINHA | 1:1 | Cada carteirinha pertence a um leitor e cada leitor pode possuir uma carteirinha. |
-| LEITOR — EMPRESTIMO | 1:N | Um leitor pode realizar vários empréstimos. |
-| FUNCIONARIO — EMPRESTIMO | 1:N | Um funcionário pode registrar vários empréstimos. |
-| EXEMPLAR — EMPRESTIMO | 1:N | Um exemplar pode participar de vários empréstimos ao longo do tempo. |
-| LIVRO — EXEMPLAR | 1:N | Um livro pode possuir vários exemplares físicos. |
-| AUTOR — LIVRO | N:N | Um autor pode escrever vários livros e um livro pode possuir vários autores. |
-| EDITORA — LIVRO | 1:N | Uma editora pode publicar vários livros. |
-| CATEGORIA — LIVRO | 1:N | Uma categoria pode classificar vários livros. |
+| LEITOR e CARTEIRINHA | 1:1 | Uma carteirinha pertence a um único leitor. |
+| LEITOR e EMPRESTIMO | 1:N | Um leitor pode realizar diversos empréstimos. |
+| FUNCIONARIO e EMPRESTIMO | 1:N | Um funcionário pode registrar vários empréstimos. |
+| EXEMPLAR e EMPRESTIMO | 1:N | Um exemplar pode participar de vários empréstimos históricos. |
+| LIVRO e EXEMPLAR | 1:N | Uma obra pode possuir diferentes cópias físicas. |
+| AUTOR e LIVRO | N:N | Um autor pode escrever vários livros e um livro pode ter vários autores. |
+| EDITORA e LIVRO | 1:N | Uma editora pode publicar diferentes obras. |
+| CATEGORIA e LIVRO | 1:N | Uma categoria pode reunir vários livros. |
 
-O modelo conceitual permite visualizar a organização geral do sistema e compreender como as informações da biblioteca estão relacionadas.
+A relação entre LIVRO e AUTOR é muitos para muitos. Por isso, na modelagem lógica, foi criada uma tabela associativa chamada LIVRO_AUTOR.
 
 ---
 
-# 3. Modelagem Lógica
+## Modelagem Lógica
 
-## 3.1 Objetivo
+### Transformação das entidades em tabelas
 
-A modelagem lógica transforma o modelo conceitual em uma estrutura relacional, organizando as informações em tabelas.
+Depois da elaboração do modelo conceitual, as entidades e os relacionamentos foram transformados em estruturas relacionais.
 
-Nessa etapa, são definidos os campos, os tipos de dados, as chaves primárias e as chaves estrangeiras.
+O modelo lógico do BookFlow possui onze tabelas, cada uma com uma finalidade específica.
 
-O modelo lógico do BookFlow possui 11 tabelas, responsáveis por armazenar as informações do sistema.
+### Diagrama do modelo lógico
 
-## 3.2 Diagrama do Modelo Lógico
+![Modelo lógico do BookFlow](diagramas/Modelo%20L%C3%B3gico.png)
 
-A imagem abaixo apresenta a estrutura das tabelas, seus campos, tipos de dados e relacionamentos.
+### Visão geral das tabelas
 
-![Diagrama do Modelo Lógico do BookFlow](Modelo%20L%C3%B3gico.png)
+| Tabela | Responsabilidade dentro do sistema |
+|---|---|
+| LEITOR | Armazenar os dados pessoais e o endereço dos usuários. |
+| LEITOR_TELEFONE | Registrar os números de contato dos leitores. |
+| CARTEIRINHA | Guardar os dados de identificação e validade das carteirinhas. |
+| FUNCIONARIO | Manter os dados dos profissionais da biblioteca. |
+| LIVRO | Registrar as informações das obras cadastradas. |
+| EXEMPLAR | Identificar individualmente as cópias físicas dos livros. |
+| AUTOR | Armazenar os dados dos autores. |
+| EDITORA | Registrar as editoras relacionadas às publicações. |
+| CATEGORIA | Organizar os livros por classificação. |
+| LIVRO_AUTOR | Relacionar livros e autores. |
+| EMPRESTIMO | Registrar retiradas e devoluções. |
 
-## 3.3 Explicação das tabelas
+### Estrutura dos campos
 
-### 1. Tabela LEITOR
+As tabelas seguintes apresentam os principais campos, seus tipos e suas funções.
 
-Responsável por armazenar os dados pessoais dos leitores cadastrados na biblioteca.
+**LEITOR**
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_leitor | BIGINT | PK | Identificador do leitor. |
-| nome | VARCHAR(120) | NOT NULL | Nome completo. |
-| cpf | CHAR(11) | UNIQUE | CPF do leitor. |
-| data_nascimento | DATE | NOT NULL | Data de nascimento. |
-| email | VARCHAR(150) | UNIQUE | E-mail do leitor. |
-| rua | VARCHAR(120) | — | Nome da rua. |
-| numero | VARCHAR(15) | — | Número do endereço. |
-| bairro | VARCHAR(80) | — | Bairro. |
-| cidade | VARCHAR(80) | — | Cidade. |
-| estado | CHAR(2) | — | Sigla do estado. |
-| cep | CHAR(8) | — | Código postal. |
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_leitor | BIGINT | Identificador do leitor e chave primária. |
+| nome | VARCHAR(120) | Nome completo. |
+| cpf | CHAR(11) | Documento de identificação. |
+| data_nascimento | DATE | Data de nascimento. |
+| email | VARCHAR(150) | Endereço eletrônico. |
+| rua | VARCHAR(120) | Nome da rua. |
+| numero | VARCHAR(15) | Número do endereço. |
+| bairro | VARCHAR(80) | Bairro de residência. |
+| cidade | VARCHAR(80) | Cidade de residência. |
+| estado | CHAR(2) | Sigla do estado. |
+| cep | CHAR(8) | Código postal. |
 
-### 2. Tabela CARTEIRINHA
+**LEITOR_TELEFONE**
 
-Armazena as informações das carteirinhas dos leitores.
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_telefone | BIGINT | Identificador do telefone e chave primária. |
+| telefone | VARCHAR(20) | Número de contato. |
+| tipo | VARCHAR(20) | Classificação do telefone. |
+| id_leitor | BIGINT | Referência ao leitor e chave estrangeira. |
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_carteirinha | BIGINT | PK | Identificador da carteirinha. |
-| numero | VARCHAR(30) | UNIQUE | Número da carteirinha. |
-| data_emissao | DATE | — | Data de emissão. |
-| validade | DATE | — | Data de validade. |
-| id_leitor | BIGINT | FK, UNIQUE | Leitor proprietário da carteirinha. |
+**CARTEIRINHA**
 
-### 3. Tabela FUNCIONARIO
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_carteirinha | BIGINT | Identificador da carteirinha. |
+| numero | VARCHAR(30) | Número de identificação. |
+| data_emissao | DATE | Data em que foi emitida. |
+| validade | DATE | Data de vencimento. |
+| id_leitor | BIGINT | Referência ao leitor. |
 
-Armazena os dados dos funcionários responsáveis pelo atendimento e registro dos empréstimos.
+**FUNCIONARIO**
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_funcionario | BIGINT | PK | Identificador do funcionário. |
-| nome | VARCHAR(120) | — | Nome completo. |
-| cpf | CHAR(11) | UNIQUE | CPF do funcionário. |
-| email | VARCHAR(150) | UNIQUE | E-mail. |
-| cargo | VARCHAR(60) | — | Cargo exercido. |
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_funcionario | BIGINT | Identificador do funcionário. |
+| nome | VARCHAR(120) | Nome completo. |
+| cpf | CHAR(11) | Documento de identificação. |
+| email | VARCHAR(150) | Endereço eletrônico. |
+| cargo | VARCHAR(60) | Função exercida. |
 
-### 4. Tabela LIVRO
+**LIVRO**
 
-Armazena as informações das obras cadastradas.
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_livro | BIGINT | Identificador da obra. |
+| titulo | VARCHAR(200) | Título do livro. |
+| isbn | VARCHAR(20) | Código de identificação da publicação. |
+| ano_publicacao | SMALLINT | Ano de publicação. |
+| id_editora | BIGINT | Referência à editora. |
+| id_categoria | BIGINT | Referência à categoria. |
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_livro | BIGINT | PK | Identificador do livro. |
-| titulo | VARCHAR(200) | — | Título da obra. |
-| isbn | VARCHAR(20) | UNIQUE | Código ISBN. |
-| ano_publicacao | SMALLINT | — | Ano de publicação. |
-| id_editora | BIGINT | FK | Editora responsável. |
-| id_categoria | BIGINT | FK | Categoria principal. |
+**EXEMPLAR**
 
-### 5. Tabela EXEMPLAR
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_exemplar | BIGINT | Identificador da cópia física. |
+| codigo_tombo | VARCHAR(30) | Código de controle do exemplar. |
+| data_aquisicao | DATE | Data de aquisição. |
+| id_livro | BIGINT | Referência à obra correspondente. |
 
-Controla individualmente cada cópia física dos livros.
+**AUTOR**
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_exemplar | BIGINT | PK | Identificador do exemplar. |
-| codigo_tombo | VARCHAR(30) | UNIQUE | Código de identificação patrimonial. |
-| data_aquisicao | DATE | — | Data de aquisição. |
-| id_livro | BIGINT | FK | Livro ao qual pertence. |
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_autor | BIGINT | Identificador do autor. |
+| nome | VARCHAR(120) | Nome do autor. |
+| nacionalidade | VARCHAR(60) | Nacionalidade. |
+| data_nascimento | DATE | Data de nascimento. |
 
-### 6. Tabela AUTOR
+**EDITORA**
 
-Armazena as informações dos autores das obras.
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_editora | BIGINT | Identificador da editora. |
+| nome | VARCHAR(120) | Nome da empresa. |
+| cnpj | CHAR(14) | Documento da editora. |
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_autor | BIGINT | PK | Identificador do autor. |
-| nome | VARCHAR(120) | — | Nome do autor. |
-| nacionalidade | VARCHAR(60) | — | Nacionalidade. |
-| data_nascimento | DATE | — | Data de nascimento. |
+**CATEGORIA**
 
-### 7. Tabela EDITORA
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_categoria | BIGINT | Identificador da categoria. |
+| nome | VARCHAR(80) | Nome da classificação. |
+| descricao | TEXT | Descrição da categoria. |
 
-Armazena as informações das editoras responsáveis pelas publicações.
+**LIVRO_AUTOR**
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_editora | BIGINT | PK | Identificador da editora. |
-| nome | VARCHAR(120) | — | Nome da editora. |
-| cnpj | CHAR(14) | UNIQUE | CNPJ da empresa. |
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_livro | BIGINT | Referência ao livro e parte da chave primária composta. |
+| id_autor | BIGINT | Referência ao autor e parte da chave primária composta. |
 
-### 8. Tabela CATEGORIA
+**EMPRESTIMO**
 
-Organiza os livros de acordo com suas classificações.
+| Campo | Tipo de dado | Função |
+|---|---|---|
+| id_emprestimo | BIGINT | Identificador do empréstimo. |
+| data_emprestimo | DATE | Data da retirada. |
+| data_prevista_devolucao | DATE | Data limite prevista para devolução. |
+| data_devolucao | DATE | Data efetiva da devolução, quando realizada. |
+| id_leitor | BIGINT | Referência ao leitor. |
+| id_exemplar | BIGINT | Referência ao exemplar retirado. |
+| id_funcionario | BIGINT | Referência ao funcionário responsável. |
 
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_categoria | BIGINT | PK | Identificador da categoria. |
-| nome | VARCHAR(80) | UNIQUE | Nome da categoria. |
-| descricao | TEXT | — | Descrição da categoria. |
+### Identificação das chaves
 
-### 9. Tabela LEITOR_TELEFONE
+| Chave ou restrição | Finalidade no BookFlow |
+|---|---|
+| PRIMARY KEY | Identificar exclusivamente cada registro. |
+| FOREIGN KEY | Criar referências entre as tabelas. |
+| UNIQUE | Impedir valores repetidos em campos específicos. |
+| NOT NULL | Exigir o preenchimento de informações obrigatórias. |
+| CHECK | Verificar condições estabelecidas para os dados. |
 
-Permite armazenar vários números de telefone para um mesmo leitor.
-
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_telefone | BIGINT | PK | Identificador do telefone. |
-| telefone | VARCHAR(20) | NOT NULL | Número de telefone. |
-| tipo | VARCHAR(20) | — | Tipo de telefone. |
-| id_leitor | BIGINT | FK | Leitor relacionado. |
-
-### 10. Tabela LIVRO_AUTOR
-
-É a tabela associativa responsável por representar o relacionamento muitos para muitos entre livros e autores.
-
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_livro | BIGINT | PK, FK | Identifica o livro. |
-| id_autor | BIGINT | PK, FK | Identifica o autor. |
-
-A combinação dos dois campos forma uma chave primária composta.
-
-### 11. Tabela EMPRESTIMO
-
-Armazena os registros de empréstimos realizados na biblioteca.
-
-| Campo | Tipo de dado | Chave/Restrição | Descrição |
-|---|---|---|---|
-| id_emprestimo | BIGINT | PK | Identificador do empréstimo. |
-| data_emprestimo | DATE | — | Data do empréstimo. |
-| data_prevista_devolucao | DATE | — | Data prevista para devolução. |
-| data_devolucao | DATE | NULL permitido | Data efetiva de devolução. |
-| id_leitor | BIGINT | FK | Leitor responsável. |
-| id_exemplar | BIGINT | FK | Exemplar emprestado. |
-| id_funcionario | BIGINT | FK | Funcionário responsável. |
-
-## 3.4 Explicação das chaves
-
-**PK — Primary Key:** chave primária utilizada para identificar cada registro de forma única.
-
-**FK — Foreign Key:** chave estrangeira utilizada para relacionar uma tabela a outra.
-
-**UNIQUE:** restrição que impede a repetição de determinados valores.
-
-**NOT NULL:** determina que o campo deve obrigatoriamente receber um valor.
-
-O modelo lógico organiza os dados em tabelas relacionadas, evitando a repetição desnecessária de informações e facilitando a manutenção do banco de dados.
+A tabela LIVRO_AUTOR possui uma chave primária composta por `id_livro` e `id_autor`. Essa combinação identifica cada associação entre uma obra e seu autor.
 
 ---
 
-# 4. Modelagem Física
+## Modelagem Física
 
-## 4.1 Implementação no Supabase
+### Implementação no Supabase
 
-A modelagem física corresponde à implementação do modelo lógico em um sistema gerenciador de banco de dados.
+A implementação física foi realizada utilizando PostgreSQL por meio do Supabase.
 
-No projeto BookFlow, foi utilizado o Supabase, que disponibiliza um banco de dados PostgreSQL.
+O SQL Editor foi utilizado para executar os comandos de criação das tabelas e estabelecer as relações entre elas.
 
-A criação das tabelas foi realizada por meio do SQL Editor, utilizando comandos SQL.
+As estruturas foram criadas respeitando as dependências entre as tabelas, garantindo que as referências fossem estabelecidas corretamente.
 
-## 4.2 Estrutura implementada
+### Tipos de dados empregados
 
-Foram implementadas as 11 tabelas definidas na modelagem lógica:
+| Tipo | Utilização |
+|---|---|
+| BIGINT | Identificadores das entidades e referências. |
+| VARCHAR | Nomes, e-mails, títulos e outros textos. |
+| CHAR | Campos de tamanho fixo, como CPF e estado. |
+| DATE | Datas de nascimento, aquisição e empréstimo. |
+| SMALLINT | Ano de publicação. |
+| TEXT | Descrições com maior quantidade de caracteres. |
 
-| Nº | Tabela | Finalidade |
-|---|---|---|
-| 1 | LEITOR | Cadastro de leitores. |
-| 2 | LEITOR_TELEFONE | Telefones dos leitores. |
-| 3 | CARTEIRINHA | Identificação dos leitores. |
-| 4 | FUNCIONARIO | Cadastro de funcionários. |
-| 5 | LIVRO | Cadastro das obras. |
-| 6 | EXEMPLAR | Controle das cópias físicas. |
-| 7 | AUTOR | Cadastro de autores. |
-| 8 | EDITORA | Cadastro de editoras. |
-| 9 | CATEGORIA | Classificação dos livros. |
-| 10 | LIVRO_AUTOR | Associação entre livros e autores. |
-| 11 | EMPRESTIMO | Registro de empréstimos. |
+### Restrições de integridade
 
-## 4.3 Tipos de dados e restrições
+| Restrição | Aplicação |
+|---|---|
+| PRIMARY KEY | Identificação dos registros. |
+| FOREIGN KEY | Relacionamento entre tabelas. |
+| UNIQUE | Unicidade de CPF, e-mail, ISBN e outros campos definidos. |
+| NOT NULL | Obrigatoriedade de informações essenciais. |
+| CHECK | Validação das datas de emissão e devolução. |
+| Índice único parcial | Impede dois empréstimos ativos para o mesmo exemplar. |
 
-Foram utilizados tipos de dados adequados para cada informação, como BIGINT, VARCHAR, CHAR, DATE, SMALLINT e TEXT.
+Um exemplo importante é a tabela EMPRESTIMO. Quando `data_devolucao` está vazia, o registro é considerado ativo. O índice criado utiliza essa condição para impedir que o mesmo exemplar seja associado a outro empréstimo ainda não finalizado.
 
-Também foram utilizadas chaves primárias, chaves estrangeiras, restrições de unicidade e campos obrigatórios para garantir a organização e a integridade dos dados.
+### Arquivo de criação
 
-## 4.4 Script de criação
-
-O script responsável pela criação das tabelas está disponível em:
+O código responsável pela construção das tabelas está disponível em:
 
 `sql/01_criacao_tabelas.sql`
 
-As evidências da implementação estão disponíveis na pasta `prints`.
-
 ---
 
-# 5. Dados
+## Dados
 
-## 5.1 Inserção de registros
+### Inserção dos registros
 
-Após a criação das tabelas, foram inseridos dados de exemplo para testar o funcionamento do banco de dados.
+Depois da criação das estruturas, foram adicionados dados fictícios para testar o banco.
 
-A inserção foi realizada utilizando comandos SQL e a função GENERATE_SERIES do PostgreSQL, permitindo gerar vários registros automaticamente.
+A inserção foi automatizada com comandos SQL, utilizando o recurso `GENERATE_SERIES` do PostgreSQL para gerar sequências de registros.
 
-## 5.2 Quantidade de registros
+### Quantidade de registros
 
-Foram inseridos 500 registros em cada uma das 11 tabelas, totalizando 5.500 registros.
-
-| Tabela | Quantidade de registros |
+| Tabela | Registros inseridos |
 |---|---:|
 | LEITOR | 500 |
 | LEITOR_TELEFONE | 500 |
@@ -372,11 +332,13 @@ Foram inseridos 500 registros em cada uma das 11 tabelas, totalizando 5.500 regi
 | EMPRESTIMO | 500 |
 | **Total** | **5.500** |
 
-## 5.3 Integridade dos dados
+### Organização dos dados
 
-A inserção foi realizada respeitando os relacionamentos existentes entre as tabelas.
+Os registros foram criados com identificadores e referências compatíveis entre as tabelas.
 
-Por exemplo, os empréstimos são associados a leitores, exemplares e funcionários. Os exemplares pertencem a livros, e os livros estão relacionados a editoras e categorias.
+Isso permite, por exemplo, consultar um empréstimo e recuperar as informações do leitor, do funcionário e do exemplar correspondente.
+
+Os dados fictícios também possibilitaram testar consultas que envolvem agrupamentos, relacionamentos e contagens.
 
 O script de inserção está disponível em:
 
@@ -384,96 +346,100 @@ O script de inserção está disponível em:
 
 ---
 
-# 6. CRUD
+## CRUD
 
-## 6.1 Conceito
+### Testes de manipulação
 
-CRUD representa as quatro operações básicas utilizadas para manipular informações em um banco de dados:
+As operações CRUD foram realizadas para demonstrar como os registros podem ser inseridos, consultados, atualizados e excluídos.
 
-- CREATE/INSERT: inserir registros.
-- READ/SELECT: consultar registros.
-- UPDATE: atualizar registros.
-- DELETE: excluir registros.
+Para os testes, foi utilizado um cadastro temporário na tabela LEITOR.
 
-No BookFlow, essas operações foram desenvolvidas e testadas utilizando a tabela LEITOR.
+| Operação | Comando SQL | O que foi realizado |
+|---|---|---|
+| Inserção | INSERT | Inclusão de um leitor de teste. |
+| Consulta | SELECT | Localização do leitor pelo e-mail. |
+| Atualização | UPDATE | Alteração da cidade do cadastro. |
+| Exclusão | DELETE | Remoção do registro temporário. |
 
-## 6.2 INSERT — Inserção
+### Resultado dos testes
 
-Foi realizado o cadastro de um leitor de teste, contendo nome, CPF, data de nascimento, e-mail e cidade.
+Na inserção, o banco confirmou a criação do novo leitor.
 
-O objetivo foi verificar se o banco de dados permitia adicionar novos registros corretamente.
+Na consulta, os dados foram recuperados utilizando o e-mail como filtro.
 
-## 6.3 SELECT — Consulta
+Na atualização, a cidade foi alterada de Jaboticabal para São Paulo e o resultado foi conferido por meio de uma nova consulta.
 
-Foi realizada uma consulta utilizando o e-mail do leitor de teste como condição de pesquisa.
+Na exclusão, o cadastro temporário foi removido. Uma consulta posterior não encontrou mais o registro.
 
-O resultado confirmou que o registro havia sido inserido corretamente.
-
-## 6.4 UPDATE — Atualização
-
-Foi realizada a alteração da cidade do leitor de teste, de Jaboticabal para São Paulo.
-
-Uma nova consulta foi executada para confirmar que a atualização havia sido realizada.
-
-## 6.5 DELETE — Exclusão
-
-Após a realização dos testes anteriores, o leitor de teste foi excluído utilizando seu e-mail como condição.
-
-Uma nova consulta SELECT confirmou que o registro não estava mais presente na tabela.
-
-## 6.6 Script CRUD
-
-Os comandos utilizados estão disponíveis em:
+Os comandos completos estão no arquivo:
 
 `sql/03_crud.sql`
 
-As capturas de tela das operações estão disponíveis na pasta `prints`.
+As capturas de tela das operações estão armazenadas na pasta `prints`.
 
 ---
 
-# 7. Relatórios
+## Relatórios
 
-## 7.1 Objetivo
+### Consultas desenvolvidas
 
-Os relatórios foram desenvolvidos para demonstrar como as informações armazenadas no banco de dados podem ser consultadas, organizadas e analisadas.
+Foram elaboradas dez consultas SQL para explorar os dados armazenados e demonstrar diferentes possibilidades de recuperação de informações.
 
-Foram criadas dez consultas SQL utilizando recursos como SELECT, WHERE, ORDER BY, JOIN, GROUP BY, COUNT e CASE.
-
-## 7.2 Relatórios desenvolvidos
-
-| Nº | Relatório | Descrição |
+| Consulta | Objetivo | Principais recursos utilizados |
 |---|---|---|
-| 1 | Livros, editoras e categorias | Apresenta os títulos dos livros e suas respectivas editoras e categorias. |
-| 2 | Empréstimos por leitor | Apresenta a quantidade de empréstimos realizados por cada leitor. |
-| 3 | Histórico de empréstimos | Apresenta os empréstimos que possuem data de devolução registrada. |
-| 4 | Livros por categoria | Mostra a quantidade de livros associada a cada categoria. |
-| 5 | Empréstimos em atraso | Identifica empréstimos não devolvidos cuja data prevista já passou. |
-| 6 | Livros e autores | Apresenta os livros e seus respectivos autores. |
-| 7 | Empréstimos por funcionário | Apresenta a quantidade de empréstimos registrados por cada funcionário. |
-| 8 | Leitores por cidade | Mostra a quantidade de leitores cadastrados em cada cidade. |
-| 9 | Exemplares por livro | Apresenta a quantidade de exemplares físicos de cada livro. |
-| 10 | Situação dos empréstimos | Mostra a quantidade de empréstimos devolvidos e em andamento. |
+| Livros, editoras e categorias | Mostrar as obras e suas informações de publicação. | SELECT, INNER JOIN, ORDER BY |
+| Empréstimos por leitor | Contabilizar as operações relacionadas a cada leitor. | LEFT JOIN, COUNT, GROUP BY |
+| Histórico de empréstimos | Apresentar registros com devolução realizada. | INNER JOIN, WHERE, ORDER BY |
+| Livros por categoria | Contar as obras de cada classificação. | LEFT JOIN, COUNT, GROUP BY |
+| Empréstimos em atraso | Identificar empréstimos não devolvidos e com prazo vencido. | WHERE, CURRENT_DATE |
+| Livros e autores | Relacionar as obras aos seus autores. | INNER JOIN |
+| Empréstimos por funcionário | Contabilizar os registros de cada funcionário. | LEFT JOIN, COUNT, GROUP BY |
+| Leitores por cidade | Agrupar os leitores conforme sua cidade. | GROUP BY, COUNT |
+| Exemplares por livro | Contar as cópias físicas de cada obra. | LEFT JOIN, COUNT |
+| Situação dos empréstimos | Separar registros devolvidos e em andamento. | CASE, COUNT, GROUP BY |
 
-## 7.3 Resultado dos testes
+### Interpretação dos resultados
 
-As consultas foram executadas no Supabase para verificar o funcionamento dos relacionamentos e das operações de agrupamento e ordenação.
+As consultas permitiram observar diferentes informações do banco.
 
-Os resultados foram utilizados para demonstrar a capacidade do banco de dados de recuperar informações de diferentes tabelas.
+A consulta de empréstimos em atraso não encontrou registros, pois os empréstimos gerados para os testes estavam com a data de devolução preenchida.
 
-O script completo está disponível em:
+Na consulta de leitores por cidade, foram encontrados 500 registros em Jaboticabal.
+
+Já a consulta de situação dos empréstimos apresentou 500 registros como devolvidos.
+
+Esses resultados demonstram como as condições utilizadas nas consultas influenciam as informações apresentadas.
+
+O arquivo com os comandos está disponível em:
 
 `sql/04_relatorios.sql`
 
-As evidências dos resultados estão disponíveis na pasta `prints`.
+As capturas de tela das execuções estão na pasta `prints`.
 
 ---
 
-# Considerações Finais
+## Organização dos arquivos
 
-O desenvolvimento do BookFlow permitiu aplicar os principais conceitos de banco de dados relacionais, desde a identificação do problema até a implementação física utilizando SQL.
+| Arquivo ou diretório | Conteúdo |
+|---|---|
+| `diagramas/` | Diagramas conceitual e lógico. |
+| `prints/` | Capturas de tela da implementação e dos testes. |
+| `sql/01_criacao_tabelas.sql` | Script de criação das estruturas. |
+| `sql/02_insercao_dados.sql` | Script de inclusão dos registros. |
+| `sql/03_crud.sql` | Comandos de manipulação dos dados. |
+| `sql/04_relatorios.sql` | Consultas SQL desenvolvidas. |
+| `README.md` | Documentação do projeto. |
 
-Durante o projeto, foram trabalhados conceitos de entidades, atributos, relacionamentos, cardinalidades, chaves primárias, chaves estrangeiras, tipos de dados, restrições e integridade referencial.
+---
 
-Também foram realizadas operações de inserção, consulta, atualização e exclusão, além da elaboração de dez relatórios SQL.
+## Considerações finais
 
-O resultado é uma estrutura de banco de dados organizada para representar as principais atividades de uma biblioteca e demonstrar, na prática, os conhecimentos adquiridos durante a disciplina.
+O desenvolvimento do BookFlow permitiu aplicar os conceitos de banco de dados em uma situação que envolve diferentes informações e relacionamentos.
+
+Durante a construção do projeto, foram tomadas decisões sobre a separação das obras e seus exemplares, o armazenamento dos contatos dos leitores e a associação entre livros e autores.
+
+A implementação no PostgreSQL possibilitou transformar o planejamento em tabelas reais, com chaves, referências e restrições de integridade.
+
+Os testes de CRUD demonstraram as operações básicas de manipulação, enquanto os relatórios permitiram consultar e combinar informações de diferentes partes do banco.
+
+Ao final, o BookFlow reuniu onze tabelas, 5.500 registros fictícios e dez consultas SQL, formando uma estrutura voltada à organização das informações de uma biblioteca.
