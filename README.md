@@ -89,7 +89,7 @@ Para representar essa estrutura, foi desenvolvido um Diagrama Entidade-Relaciona
 
 O diagrama abaixo apresenta a estrutura conceitual do BookFlow.
 
-![Diagrama Entidade-Relacionamento do BookFlow](diagramas/Sistema%20de%20biblioteca%20DER.png)
+![Diagrama Entidade-Relacionamento do BookFlow](Sistema%20de%20biblioteca%20DER.png)
 
 ## 2.3 Explicação das entidades
 
@@ -150,7 +150,7 @@ O modelo lógico do BookFlow possui 11 tabelas, responsáveis por armazenar as i
 
 A imagem abaixo apresenta a estrutura das tabelas, seus campos, tipos de dados e relacionamentos.
 
-![Diagrama do Modelo Lógico do BookFlow](diagramas/Modelo%20L%C3%B3gico.png)
+![Diagrama do Modelo Lógico do BookFlow](Modelo%20L%C3%B3gico.png)
 
 ## 3.3 Explicação das tabelas
 
